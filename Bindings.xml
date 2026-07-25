@@ -1,0 +1,13 @@
+<Bindings>
+    <!--
+        The one binding the addon needs. OpenCommand_Toggle is a real global,
+        defined at the bottom of UI\Palette.lua; the header and name strings
+        the Key Bindings panel shows are set in Core\OpenCommand.lua.
+
+        CTRL-SPACE is claimed on first login only, and only if nothing else
+        holds it - see claimDefaultBinding().
+    -->
+    <Binding name="OPENCOMMAND_TOGGLE" header="OPENCOMMAND" category="ADDONS">
+        OpenCommand_Toggle()
+    </Binding>
+</Bindings>

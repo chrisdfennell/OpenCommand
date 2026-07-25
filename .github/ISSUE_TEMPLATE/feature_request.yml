@@ -1,0 +1,55 @@
+name: Feature request
+description: Something the palette should be able to find or do.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The most common useful request is **a new source of rows** — something
+        you want to reach by typing that the palette doesn't index yet. Those
+        are usually one small file; see
+        [CONTRIBUTING.md](https://github.com/chrisdfennell/OpenCommand/blob/main/CONTRIBUTING.md#adding-a-provider).
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What you want to be able to type
+      description: The actual keystrokes, and the row you'd expect back.
+      placeholder: |
+        Type "eq pvp" and get my PvP equipment set, the way I'd get it from the
+        character pane.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: What you do instead today
+      description: >
+        How many clicks, and through which UI. This is usually the strongest
+        argument for the row existing.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - A new source of rows
+        - Better matching or ranking of rows that already exist
+        - Something about the palette itself (keys, layout, behaviour)
+        - Something else
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: protected
+    attributes:
+      label: Does it need a protected action?
+      description: >
+        Casting, summoning, using an item and running a macro are things Lua
+        may not do — they only work as the result of a click on a secure
+        button, and never in combat. Worth flagging early.
+      options:
+        - label: I think this needs to cast, summon, or use something

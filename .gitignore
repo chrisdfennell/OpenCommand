@@ -1,0 +1,24 @@
+# Packaged builds
+dist/
+*.zip
+
+# Editors
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*~
+*.bak
+
+# lua-language-server scratch
+.luals/
+log/
+logs/
+
+# Local tool state that is per-machine, not per-project
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

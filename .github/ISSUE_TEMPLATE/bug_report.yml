@@ -1,0 +1,75 @@
+name: Bug report
+description: Something doesn't work, or a row doesn't do what it says.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Two commands answer most of these before anyone has to guess:
+        `/oc status` (what got indexed) and `/oc test` (whether the ranking
+        logic still holds). Paste both if you can.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you typed, what you expected, what you got instead.
+      placeholder: |
+        Typed "nmpl" expecting the Names settings page. Got four bag items and
+        no settings row at all.
+    validations:
+      required: true
+
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of /oc status
+      render: text
+    validations:
+      required: false
+
+  - type: input
+    id: flavour
+    attributes:
+      label: Client
+      description: Flavour and build.
+      placeholder: retail 11.2.0 (61234)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: OpenCommand version
+      description: The first line of /oc status.
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: addons
+    attributes:
+      label: Other addons
+      description: >
+        Especially anything that touches the minimap, the settings panel, or
+        keybindings. "Only OpenCommand" is a very useful answer.
+    validations:
+      required: false
+
+  - type: textarea
+    id: errors
+    attributes:
+      label: Lua errors
+      description: From BugSack, BugGrabber, or the default error frame.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: combat
+    attributes:
+      label: Anything relevant
+      options:
+        - label: It happened in combat
+        - label: It happens every time
+        - label: It started after another addon was installed or updated

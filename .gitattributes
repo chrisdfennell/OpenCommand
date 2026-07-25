@@ -1,0 +1,23 @@
+# Normalize to LF in the repository. Without this, committing from Windows
+# stores CRLF and every cross-platform diff is the whole file.
+* text=auto eol=lf
+
+*.lua   text eol=lf
+*.toc   text eol=lf
+*.xml   text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+
+# PowerShell is the one thing that wants CRLF locally.
+*.ps1   text eol=crlf
+
+# Not text.
+*.png   binary
+*.jpg   binary
+*.zip   binary
+*.blp   binary
+
+# Keep generated noise out of PR diffs and language stats.
+docs/**      linguist-documentation
+tools/**     linguist-vendored=false

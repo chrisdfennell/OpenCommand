@@ -1,0 +1,31 @@
+# What ships in a release zip. Read by BigWigsMods/packager from
+# .github/workflows/release.yml; see CONTRIBUTING.md for cutting a release.
+
+package-as: OpenCommand
+
+# No libraries are embedded, so there is nothing a "nolib" build would differ
+# from -- building one would just publish a second identical zip.
+enable-nolib-creation: no
+
+# The GitHub release notes are the changelog as written, rather than a dump of
+# commit subjects since the last tag.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# Everything here is for working ON the addon, not for running it. The test
+# suite in particular is ~600 lines the client would load on every login for no
+# benefit to anyone who isn't changing the matcher -- the .toc line that loads
+# it is wrapped in do-not-package markers so it disappears along with the file.
+ignore:
+  - Dev
+  - tools
+  - docs
+  - .github
+  - .claude
+  - .editorconfig
+  - .gitattributes
+  - .gitignore
+  - .luarc.json
+  - CLAUDE.md
+  - CONTRIBUTING.md

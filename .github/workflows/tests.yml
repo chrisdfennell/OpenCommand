@@ -1,0 +1,60 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    name: Lua ${{ matrix.lua }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 5.1 is what WoW runs and is the one that matters. 5.4 is here to
+        # catch anything that only works because of a 5.1 quirk.
+        lua: ["5.1", "5.4"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: leafo/gh-actions-lua@v10
+        with:
+          luaVersion: ${{ matrix.lua }}
+
+      - name: Run the suite
+        env:
+          OC_ROOT: ${{ github.workspace }}/
+          OC_SUITE: all
+        run: lua tools/harness.lua
+
+  # The suite covers Core/Matcher.lua and Core/Ranker.lua, which are pure. It
+  # cannot tell you whether the addon loads. This does -- a syntax error in a
+  # provider is otherwise invisible until the client refuses the whole folder.
+  static:
+    name: static check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch lua-language-server
+        run: |
+          version=3.13.9
+          curl -fsSL -o lls.tar.gz \
+            "https://github.com/LuaLS/lua-language-server/releases/download/${version}/lua-language-server-${version}-linux-x64.tar.gz"
+          mkdir -p lls && tar -xzf lls.tar.gz -C lls
+
+      - name: Check
+        run: |
+          ./lls/bin/lua-language-server --check "$PWD" \
+            --checklevel=Error --logpath="$PWD/.lls-log" | tee check.txt
+          if ! grep -q "no problems found" check.txt; then
+            echo "::error::static check found problems"
+            cat .lls-log/check.json 2>/dev/null || true
+            exit 1
+          fi
