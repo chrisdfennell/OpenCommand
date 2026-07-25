@@ -14,7 +14,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- Mount rows now cast the mount's own spell (`/cast <name>`) rather than
+  scripting the summon inside a macro. `/run C_MountJournal.SummonByID(id)`
+  only looked equivalent: the macro system hands that text to `RunScript`,
+  which executes it in the insecure environment, so the macro wrapper added
+  parsing and a 255-character limit without adding the privilege the summon
+  needs. Casting the spell is what dragging a mount to your action bar does.
+
+### Changed
+
+- Battle pet rows summon through `run` instead of a secure macro.
+  `C_PetJournal.SummonPetByGUID` is callable from ordinary Lua, and the macro
+  that wrapped it ran the same insecure call via `/run` — so the wrapper cost a
+  combat lockout and a quoted GUID in exchange for nothing. Pet rows now also
+  work in combat, which the game allows.
+- The random-favourite mount row, which has no spell to cast, keeps its
+  scripted summon but gains an insecure fallback for when attributes are
+  frozen.
 
 ## [0.1.0] - 2026-07-25
 

@@ -3,12 +3,32 @@
 
     Mounts, battle pets and toys you own.
 
-    Everything here is protected: summoning a mount, summoning a pet and using
-    a toy are all things Lua is not allowed to do on its own, no matter how the
-    call is dressed up. They only work as the consequence of a click on a
-    secure button, which is what the palette's Enter key drives. That is also
-    why these rows go dark in combat -- the attributes that tell the button
-    what to do cannot be written while the lockdown is on.
+    How each one fires
+    ------------------
+    Summoning a mount and using a toy are protected: Lua may not do either on
+    its own, no matter how the call is dressed up. They only work as the
+    consequence of a click on a secure button, which is what a click on a row
+    and the palette's Enter key both drive. That is also why those rows go dark
+    in combat -- the attributes telling the button what to do cannot be written
+    while the lockdown is on.
+
+    Two things follow that are easy to get wrong:
+
+      * A mount is a SPELL, so the secure action is `/cast <mount name>` --
+        the same thing dragging it to your action bar does. Scripting the
+        summon inside a macro instead (`/run C_MountJournal.SummonByID(id)`)
+        only looks equivalent: the macro system hands that text to RunScript,
+        which runs it in the insecure environment, so the macro wrapper adds
+        parsing and a 255-character limit without adding any privilege.
+
+      * Companion pets are NOT protected. `C_PetJournal.SummonPetByGUID` is
+        callable from ordinary Lua, so those rows use `run` and keep working
+        in combat, which is what the game allows.
+
+    Where a scripted summon is genuinely the only option -- "a random
+    favourite" has no spell to cast -- the row carries both paths: the secure
+    one for normal use, and `run` for when attributes are frozen. `activate`
+    only calls `run` when the secure half didn't fire, so nothing doubles up.
 
     Size
     ----
@@ -39,7 +59,13 @@ local function enumerateMounts()
             keywords = { "random", "mount", "ride", "summon" },
             icon     = "Interface\\Icons\\Ability_Mount_RidingHorse",
             weight   = 0.9,
+            -- No spell to cast for "whichever one" -- summoning by ID 0 is the
+            -- only way to ask for a random favourite, so this row keeps the
+            -- scripted form.
             secure   = { type = "macro", macrotext = "/run C_MountJournal.SummonByID(0)" },
+            run      = function()
+                if C_MountJournal.SummonByID then C_MountJournal.SummonByID(0) end
+            end,
         },
     }
 
@@ -58,8 +84,20 @@ local function enumerateMounts()
                 -- so they win ties on the first keystroke, before there's any
                 -- usage history to go on.
                 weight   = isFavorite and 0.7 or 0.5,
-                secure   = { type = "macro",
-                             macrotext = ("/run C_MountJournal.SummonByID(%d)"):format(mountID) },
+                -- A mount IS a spell, and casting it is what dragging one to
+                -- your action bar does. `/cast` is the proven path through the
+                -- secure macro system; `/run C_MountJournal.SummonByID(id)`
+                -- only looks equivalent -- the macro system hands that text to
+                -- RunScript, which executes it in the INSECURE environment, so
+                -- wrapping it in a macro buys nothing a plain `run` wouldn't
+                -- and adds macro parsing and a 255-character limit on top.
+                secure   = { type = "macro", macrotext = ("/cast %s"):format(name) },
+                -- And the insecure path, for when attributes are frozen. The
+                -- game refuses to mount in combat either way, but it says so
+                -- itself rather than the click doing nothing.
+                run      = function()
+                    if C_MountJournal.SummonByID then C_MountJournal.SummonByID(mountID) end
+                end,
             }
         end
     end
@@ -93,8 +131,19 @@ local function enumeratePets()
                     keywords = customName and { "pet", "companion", speciesName }
                                           or { "pet", "companion" },
                     icon     = icon,
-                    secure   = { type = "macro",
-                                 macrotext = ('/run C_PetJournal.SummonPetByGUID("%s")'):format(petID) },
+                    -- Companion pets are the one thing in this file that is
+                    -- NOT protected: SummonPetByGUID is callable from ordinary
+                    -- Lua. The macro this used to carry ran the same call via
+                    -- /run, which the macro system executes insecurely anyway
+                    -- -- so the secure wrapper cost a combat lockout and a
+                    -- quoted GUID in exchange for nothing. Calling it directly
+                    -- means pet rows also keep working in combat, which is
+                    -- correct: the game allows that.
+                    run      = function()
+                        if C_PetJournal.SummonPetByGUID then
+                            C_PetJournal.SummonPetByGUID(petID)
+                        end
+                    end,
                 }
             end
         end
