@@ -7,6 +7,18 @@
 ## SavedVariablesPerCharacter: OpenCommandCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 
+# --- Distribution ---
+#
+# Uncomment a line and fill in the project's ID once the addon is listed on
+# that site. The release packager reads these to decide where to upload, and it
+# reads them from HERE, not from the workflow: a missing ID means that site is
+# skipped even when its API token is set as a repository secret -- silently,
+# with the run still green. See CONTRIBUTING.md, "Cutting a release".
+#
+# ## X-Curse-Project-ID: <numeric id from the CurseForge project page>
+# ## X-Wago-ID: <id from the Wago project page>
+# ## X-WoWI-ID: <numeric id from the WoWInterface file page>
+
 # Load order matters: pure logic first, then WoW glue, then providers, then UI.
 
 # --- Core (bootstrap + pure logic + the provider seam) ---
