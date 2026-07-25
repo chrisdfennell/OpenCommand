@@ -208,6 +208,43 @@ local function activate(candidate, firedSecure)
 end
 
 -- ---------------------------------------------------------------------------
+-- Diagnostics
+--
+-- The secure path cannot be exercised outside the game, and when it fails it
+-- fails silently. Three completely different faults look identical from the
+-- outside -- nothing happens:
+--
+--   1. the click never reached the button at all
+--   2. it reached an unarmed button (no attributes, or the wrong ones)
+--   3. it reached an armed button and the game refused the protected call
+--
+-- `/oc debug` tells them apart. Nothing printing at all is case 1. A line with
+-- `armed=false` is case 2. A correct-looking line with nothing happening in
+-- the world is case 3, and that one is taint -- look for "Interface action
+-- failed because of an AddOn" in the default error frame.
+-- ---------------------------------------------------------------------------
+local function describeSecure(button)
+    local kind = button:GetAttribute("type")
+    if not kind then return "no |cffff5555type|r attribute -- never armed" end
+    local detail = button:GetAttribute("macrotext")
+        or button:GetAttribute("spell")
+        or button:GetAttribute("item")
+        or button:GetAttribute("toy")
+        or button:GetAttribute("macro")
+    return ("type=%s  %s"):format(tostring(kind), tostring(detail))
+end
+
+local function logClick(button, mouseButton)
+    if not OpenCommand.debug then return end
+    OpenCommand:Print(("click %s (%s) armed=%s combat=%s -- %s"):format(
+        button:GetName() or "?",
+        tostring(mouseButton),
+        tostring(button.hasSecure),
+        tostring(InCombatLockdown()),
+        describeSecure(button)))
+end
+
+-- ---------------------------------------------------------------------------
 -- Rows
 -- ---------------------------------------------------------------------------
 local function createRow(parent, index)
@@ -235,7 +272,8 @@ local function createRow(parent, index)
     row.title:SetPoint("RIGHT", row.subtitle, "LEFT", -8, 0)
     row.title:SetWordWrap(false)
 
-    row:SetScript("PostClick", function(self)
+    row:SetScript("PostClick", function(self, mouseButton)
+        logClick(self, mouseButton)
         activate(self.candidate, self.hasSecure)
     end)
     row:SetScript("OnEnter", function(self)
@@ -323,16 +361,19 @@ local function build()
     input:SetAltArrowKeyMode(false)
 
     -- Rows -------------------------------------------------------------------
+    -- Anchored by their two TOP corners, which with SetHeight fully determines
+    -- each row. Anchoring LEFT and RIGHT instead would look equivalent and is
+    -- not: LEFT and RIGHT are mid-height points, so pinning both of those AND
+    -- the TOP over-constrains the row vertically -- the frame's height stops
+    -- coming from SetHeight and starts being derived from the palette's own
+    -- centre, which makes rows tall enough to overlap each other.
     rows = {}
     for i = 1, ROW_COUNT do
         local row = createRow(palette, i)
-        row:SetPoint("LEFT", PAD, 0)
-        row:SetPoint("RIGHT", -PAD, 0)
-        if i == 1 then
-            row:SetPoint("TOP", inputBG, "BOTTOM", 0, -4)
-        else
-            row:SetPoint("TOP", rows[i - 1], "BOTTOM", 0, 0)
-        end
+        local anchor = (i == 1) and inputBG or rows[i - 1]
+        local gap = (i == 1) and -4 or 0
+        row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap)
+        row:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, gap)
         rows[i] = row
     end
 
@@ -351,7 +392,8 @@ local function build()
     goButton:SetSize(1, 1)
     goButton:SetPoint("BOTTOMRIGHT")
     goButton:RegisterForClicks("AnyUp")
-    goButton:SetScript("PostClick", function(self)
+    goButton:SetScript("PostClick", function(self, mouseButton)
+        logClick(self, mouseButton)
         activate(self.candidate, self.hasSecure)
     end)
 

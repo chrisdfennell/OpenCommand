@@ -220,6 +220,19 @@ OpenCommand:RegisterCommand("status", "what's indexed, and what's gone stale", f
         :format(remembered))
 end)
 
+OpenCommand:RegisterCommand("debug", "log what a click on a row actually does", function()
+    OpenCommand.debug = not OpenCommand.debug
+    if not OpenCommand.debug then
+        OpenCommand:Print("debug off.")
+        return
+    end
+    OpenCommand:Print("debug on. Open the palette and click a row.")
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff808080nothing printed|r  the click never reached the button")
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff808080armed=false|r     the button had no action on it")
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff808080looks right|r     the game refused it -- check for "
+        .. "\"Interface action failed because of an AddOn\"")
+end)
+
 OpenCommand:RegisterCommand("refresh", "rebuild every candidate list now", function()
     local Registry = OpenCommand.Registry
     if not Registry then return end
