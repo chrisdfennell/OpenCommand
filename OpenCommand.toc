@@ -48,12 +48,12 @@ UI\Palette.lua
 #     Core\OpenCommand.lua) ---
 Bindings.xml
 
+#@do-not-package@
 # --- Dev tooling (in-game self-tests: /oc test).
 #
-#     The markers below are read by the release packager: this line, and the
-#     Dev/ folder it points at, are removed from a release build. Nobody who
-#     isn't changing the matcher needs to load 600 lines of assertions on every
-#     login, and nobody should have to remember to delete them by hand. ---
-#@do-not-package@
+#     Everything between the markers -- this comment included -- is stripped by
+#     the release packager, along with the Dev/ folder itself. Nobody who isn't
+#     changing the matcher needs 600 lines of assertions loaded on every login,
+#     and nobody should have to remember to delete them by hand. ---
 Dev\InGameTests.lua
 #@end-do-not-package@
