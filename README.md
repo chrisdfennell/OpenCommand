@@ -1,8 +1,9 @@
 # OpenCommand
 
+[![Downloads, newest release, stars and license](https://chrisdfennell.github.io/img/badges/repo/OpenCommand.svg)](https://github.com/chrisdfennell/OpenCommand/releases)
+
 [![tests](https://github.com/chrisdfennell/OpenCommand/actions/workflows/tests.yml/badge.svg)](https://github.com/chrisdfennell/OpenCommand/actions/workflows/tests.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![interface 120007](https://img.shields.io/badge/interface-120007-5bc0ff)
+![interface 120007](https://chrisdfennell.github.io/img/badges/made/interface-120007.svg)
 
 A command palette for World of Warcraft. **Ctrl+Space, type, act.**
 
